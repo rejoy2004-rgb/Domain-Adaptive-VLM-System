@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domain-Adaptive VLM System Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS Stylesheet -->
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-brain logo-icon"></i>
+                <div class="logo-text">
+                    <h2>VLM-Ops</h2>
+                    <span>Domain-Adaptive System</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="nav-item active" data-tab="annotation-tab">
+                        <i class="fa-solid fa-tags"></i>
+                        <span>Dataset & Labeling</span>
+                    </li>
+                    <li class="nav-item" data-tab="training-tab">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>LoRA Fine-Tuning</span>
+                    </li>
+                    <li class="nav-item" data-tab="inference-tab">
+                        <i class="fa-solid fa-play"></i>
+                        <span>Model Playground</span>
+                    </li>
+                    <li class="nav-item" data-tab="calibration-tab">
+                        <i class="fa-solid fa-chart-line"></i>
+                        <span>ECE Calibration</span>
+                    </li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>FastAPI Server Connected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Panel -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="tab-title-text">Dataset Annotation & Augmentation</h1>
+                    <p id="tab-subtitle-text">Curate, label, and programmatically expand your fine-tuning dataset</p>
+                </div>
+                <div class="header-actions">
+                    <span class="badge">LLaVA-1.5 v1.0</span>
+                    <span class="badge success">Active GPU Dev Server</span>
+                </div>
+            </header>
+
+            <!-- Active Tab Contents -->
+            <div class="tab-panel-container">
+                
+                <!-- TAB 1: DATASET AND ANNOTATION -->
+                <section id="annotation-tab" class="tab-content active">
+                    <div class="grid-layout cols-2-large">
+                        <!-- Left Side: Controls & Augmentations -->
+                        <div class="card panel-card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-image"></i> Image Curation & Albumentations</h3>
+                            </div>
+                            <div class="card-body">
+                                <!-- Step 1: Upload File -->
+                                <div class="form-group">
+                                    <div class="upload-area" id="main-upload-zone">
+                                        <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                        <span class="upload-title">Choose image file...</span>
+                                        <span class="upload-desc">Supports JPG, PNG (Max 10MB)</span>
+                                        <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                                    </div>
+                                </div>
+
+                                <!-- Step 2: Augmentation Controls -->
+                                <div class="augmentation-section">
+                                    <h4>Programmatic Augmentations</h4>
+                                    <p class="section-desc">Simulate Albumentations pipeline for target domain adaptation</p>
+                                    
+                                    <div class="control-row">
+                                        <span class="label">Rotation</span>
+                                        <div class="slider-container">
+                                            <input type="range" id="aug-rotate" min="-90" max="90" value="0" step="5">
+                                            <span class="value-display" id="rotate-val">0°</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="control-row">
+                                        <span class="label">Brightness</span>
+                                        <div class="slider-container">
+                                            <input type="range" id="aug-brightness" min="0.4" max="2.0" value="1.0" step="0.1">
+                                            <span class="value-display" id="brightness-val">1.0x</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="control-row">
+                                        <span class="label">Contrast</span>
+                                        <div class="slider-container">
+                                            <input type="range" id="aug-contrast" min="0.4" max="2.0" value="1.0" step="0.1">
+                                            <span class="value-display" id="contrast-val">1.0x</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="checkbox-grid">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="aug-grayscale">
+                                            <span>Grayscale</span>
+                                        </label>
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="aug-noise">
+                                            <span>Gaussian Noise</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="control-row">
+                                        <span class="label">Gaussian Blur</span>
+                                        <div class="slider-container">
+                                            <input type="range" id="aug-blur" min="0" max="8" value="0" step="0.5">
+                                            <span class="value-display" id="blur-val">0px</span>
+                                        </div>
+                                    </div>
+
+                                    <button class="btn btn-secondary btn-full" id="btn-apply-aug">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i> Apply Augmentation Pipeline
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side: Canvas and Bounding Box Annotation -->
+                        <div class="card canvas-card">
+                            <div class="canvas-header-bar">
+                                <div class="class-picker">
+                                    <label>Tag Class:</label>
+                                    <select id="tag-class-selector">
+                                        <option value="Worker" selected>👷 Worker</option>
+                                        <option value="Helmet">🪖 Helmet</option>
+                                        <option value="Vest">🦺 Vest</option>
+                                        <option value="Boots">👢 Boots</option>
+                                        <option value="Gloves">🧤 Gloves</option>
+                                        <option value="Goggles">🥽 Goggles</option>
+                                        <option value="Cone">⚠️ Cone</option>
+                                        <option value="Sign">🪧 Sign</option>
+                                    </select>
+                                </div>
+                                <div class="canvas-actions">
+                                    <button class="btn btn-danger btn-sm" id="btn-clear-labels">
+                                        <i class="fa-solid fa-trash-can"></i> Clear All
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="canvas-container">
+                                <div class="canvas-wrapper" id="canvas-wrapper">
+                                    <!-- Canvas overlays the image -->
+                                    <img id="source-img" src="" style="display: none;">
+                                    <canvas id="annotation-canvas"></canvas>
+                                    <div class="canvas-placeholder" id="canvas-placeholder">
+                                        <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                                        <p>Please upload or select an image file to begin annotating safety components</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="canvas-footer-bar">
+                                <p class="help-text"><i class="fa-solid fa-circle-info"></i> Click and drag on the image above to draw bounding boxes for detection.</p>
+                                <button class="btn btn-primary" id="btn-save-annotation" disabled>
+                                    <i class="fa-solid fa-save"></i> Save Annotated Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: LORA FINE-TUNING SIMULATION -->
+                <section id="training-tab" class="tab-content">
+                    <div class="grid-layout cols-3">
+                        <!-- Left Panel: Hyperparameters and configuration -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-sliders"></i> LoRA Fine-Tuning</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="config-item">
+                                    <span class="label">Base VLM model</span>
+                                    <span class="value font-mono">LLaVA-1.5-7B</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="label">Quantization Mode</span>
+                                    <span class="value font-mono">4-bit QLoRA</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="label">LoRA Rank (r)</span>
+                                    <span class="value font-mono">8</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="label">LoRA Alpha</span>
+                                    <span class="value font-mono">16</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="label">Target Modules</span>
+                                    <span class="value font-mono">q_proj, v_proj</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="label">Trainable Parameters</span>
+                                    <span class="value font-mono text-success">28,520,448</span>
+                                </div>
+                                <div class="config-item">
+                                    <span class="label">Total Parameters</span>
+                                    <span class="value font-mono">7,028,520,448</span>
+                                </div>
+
+                                <hr class="divider">
+
+                                <div class="form-group-row">
+                                    <div class="form-group">
+                                        <label for="epochs-input">Epochs</label>
+                                        <input type="number" id="epochs-input" value="10" min="5" max="30" class="input-field">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="lr-input">Learning Rate</label>
+                                        <input type="text" id="lr-input" value="2e-4" class="input-field">
+                                    </div>
+                                </div>
+
+                                <div class="training-controls-row">
+                                    <button class="btn btn-success btn-full" id="btn-start-training">
+                                        <i class="fa-solid fa-play"></i> Start LoRA Training
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Middle Panel: Live progress graphs -->
+                        <div class="card col-span-2">
+                            <div class="card-header training-header-progress">
+                                <h3><i class="fa-solid fa-chart-line"></i> Real-time Training Dashboard</h3>
+                                <div class="training-status-pill idle" id="training-status-pill">
+                                    <span class="pulse-dot"></span>
+                                    <span id="training-status-text">Ready to Train</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="charts-row">
+                                    <div class="chart-wrapper">
+                                        <canvas id="loss-chart"></canvas>
+                                    </div>
+                                    <div class="chart-wrapper">
+                                        <canvas id="map-chart"></canvas>
+                                    </div>
+                                </div>
+                                <div class="training-stats-bar">
+                                    <div class="stat-box">
+                                        <span class="stat-title">Current Loss</span>
+                                        <span class="stat-value font-mono" id="current-loss-display">--</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-title">Validation mAP</span>
+                                        <span class="stat-value font-mono" id="current-map-display">0.61</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-title">Trainable Parameters %</span>
+                                        <span class="stat-value font-mono text-warning">0.405%</span>
+                                    </div>
+                                </div>
+                                <div class="console-box" id="training-console">
+                                    <p class="console-line text-muted">&gt; System initialized. Waiting for training run to start...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: MODEL PLAYGROUND (INFERENCE) -->
+                <section id="inference-tab" class="tab-content">
+                    <div class="grid-layout cols-2-large">
+                        <!-- Left Panel: Test image and API settings -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-vial-circle-check"></i> Inference Playground</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="playground-upload-zone" id="playground-upload-zone">
+                                    <i class="fa-solid fa-file-image"></i>
+                                    <p>Click here to select an image for inference testing</p>
+                                    <input type="file" id="playground-upload-input" accept="image/*" style="display: none;">
+                                </div>
+                                <div class="playground-image-preview-wrapper" style="display: none;" id="playground-img-wrapper">
+                                    <img id="playground-img" src="">
+                                    <canvas id="playground-canvas"></canvas>
+                                </div>
+                                <div class="playground-actions mt-3">
+                                    <button class="btn btn-primary btn-full" id="btn-run-inference" disabled>
+                                        <i class="fa-solid fa-bolt"></i> Run VLM Prediction API
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Inference details and structured JSON response -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-code"></i> Structured JSON Output</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="latency-metrics-container">
+                                    <div class="latency-card border-success">
+                                        <span class="title">4-bit Quantized VLM</span>
+                                        <span class="value font-mono" id="quantized-latency-display">-- ms</span>
+                                        <span class="desc text-success"><i class="fa-solid fa-circle-down"></i> 41% latency cut</span>
+                                    </div>
+                                    <div class="latency-card">
+                                        <span class="title">Full 16-bit VLM</span>
+                                        <span class="value font-mono" id="full-latency-display">-- ms</span>
+                                        <span class="desc">Standard latency</span>
+                                    </div>
+                                </div>
+                                <div class="json-output-wrapper">
+                                    <div class="json-header">
+                                        <span class="filename font-mono">Response Schema (ECE Calibrated)</span>
+                                        <button class="btn btn-secondary btn-sm" id="btn-copy-json">
+                                            <i class="fa-regular fa-copy"></i> Copy
+                                        </button>
+                                    </div>
+                                    <pre class="json-content" id="json-output-content">{ "info": "Waiting for inference request..." }</pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 4: CALIBRATION ANALYSIS -->
+                <section id="calibration-tab" class="tab-content">
+                    <div class="grid-layout cols-3">
+                        <!-- Left Panel: Explainers and calibration inputs -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-microchip"></i> Post-Hoc Temperature Calibration</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="explainer-text">
+                                    VLMs are often <strong>overconfident</strong> when detecting safety equipment. Post-hoc calibration scales raw logits $z$ with a temperature parameter $T > 1$ to align predicted confidence with empirical accuracy:
+                                </p>
+                                <div class="formula-box">
+                                    \[\hat{p} = \text{Softmax}\left(\frac{z}{T}\right)\]
+                                </div>
+                                <p class="explainer-text">
+                                    This reduces the **Expected Calibration Error (ECE)**, making the VLM outputs reliable for downstream automated alerts.
+                                </p>
+                                <hr class="divider">
+                                
+                                <div class="control-row">
+                                    <span class="label font-bold text-gradient">Temperature T</span>
+                                    <div class="slider-container">
+                                        <input type="range" id="calibration-temp-slider" min="1.0" max="2.2" value="1.6" step="0.1">
+                                        <span class="value-display text-warning font-bold" id="calibration-temp-val">1.6</span>
+                                    </div>
+                                </div>
+                                <p class="help-text">T = 1.0 (Uncalibrated). T = 1.6 (Optimal calibration parameter).</p>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Reliability diagram chart -->
+                        <div class="card col-span-2">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-column"></i> Reliability Diagram</h3>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-large">
+                                    <canvas id="reliability-chart"></canvas>
+                                </div>
+                                <div class="ece-stats-bar">
+                                    <div class="ece-stat border-uncal">
+                                        <span class="title">ECE (T = 1.0)</span>
+                                        <span class="value text-danger">0.152</span>
+                                        <span class="desc">High overconfidence gap</span>
+                                    </div>
+                                    <div class="ece-stat border-cal">
+                                        <span class="title">ECE (T = <span id="stat-temp-val">1.6</span>)</span>
+                                        <span class="value text-success" id="stat-ece-val">0.054</span>
+                                        <span class="desc">Calibrated safety output</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+    <!-- Load custom JavaScript application logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
